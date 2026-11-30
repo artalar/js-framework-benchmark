@@ -193,7 +193,7 @@ const App = (): JSX.Element => (
 )
 
 const Row = ({ row }: { row: RowNode }): JSX.Element => (
-  <tr class={() => (row.selected() ? 'danger' : undefined)}>
+  <tr class:danger={row.selected}>
     <td class="col-md-1">{row.id}</td>
     <td class="col-md-4">
       <a on:click={() => selectRow(row)}>{row.label}</a>
