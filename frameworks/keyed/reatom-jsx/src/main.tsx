@@ -1,4 +1,11 @@
-import { atom, reatomLinkedList } from '@reatom/core'
+import {
+  atom,
+  batch,
+  getListNext,
+  getListPrev,
+  reatomLinkedList,
+  reatomListMap,
+} from '@reatom/core'
 import { DEBUG, mount, type JSX } from '@reatom/jsx'
 
 DEBUG.set(false)
@@ -75,17 +82,17 @@ type RowNode = ReturnType<typeof rows.create>
 
 let selectedRow: RowNode | null = null
 
-const rowElements = rows.reatomMap((row) => <Row row={row} />, 'rowElements')
+const rowElements = reatomListMap(rows, (row) => <Row row={row} />, 'rowElements')
 
 const run = () => {
-  rows.batch(() => {
+  batch(() => {
     rows.clear()
     rows.createMany(buildRowParams(1000))
   })
 }
 
 const runLots = () => {
-  rows.batch(() => {
+  batch(() => {
     rows.clear()
     rows.createMany(buildRowParams(10000))
   })
@@ -111,9 +118,9 @@ const clear = () => {
 }
 
 const swapRows = () => {
-  const { head, tail, LL_NEXT, LL_PREV } = rows()
-  const first = head?.[LL_NEXT]
-  const second = tail?.[LL_PREV]
+  const { head, tail } = rows()
+  const first = head && getListNext(rows, head)
+  const second = tail && getListPrev(rows, tail)
   if (first && second) {
     rows.swap(first, second)
   }
@@ -171,7 +178,7 @@ const App = (): JSX.Element => (
     <div class="jumbotron">
       <div class="row">
         <div class="col-md-6">
-          <h1>Reatom JSX keyed</h1>
+          <h1>Reatom JSX keyed (git)</h1>
         </div>
         <div class="col-md-6">
           <div class="row">
@@ -193,7 +200,7 @@ const App = (): JSX.Element => (
 )
 
 const Row = ({ row }: { row: RowNode }): JSX.Element => (
-  <tr class={() => (row.selected() ? 'danger' : undefined)}>
+  <tr class:danger={row.selected}>
     <td class="col-md-1">{row.id}</td>
     <td class="col-md-4">
       <a on:click={() => selectRow(row)}>{row.label}</a>
